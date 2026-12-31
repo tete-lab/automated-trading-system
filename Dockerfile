@@ -1,7 +1,7 @@
 FROM node:20-alpine
 
-# 1. pnpm 설치
-RUN npm install -g pnpm
+# 1. pnpm 설치 (pnpm-lock.yaml을 만든 버전으로 고정)
+RUN npm install -g pnpm@10.30.1
 
 WORKDIR /app
 
