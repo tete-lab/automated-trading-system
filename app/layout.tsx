@@ -3,6 +3,7 @@ import type { Metadata } from "next"
 import { Geist, Geist_Mono } from "next/font/google"
 import { Analytics } from "@vercel/analytics/next"
 import "./globals.css"
+import { SessionProvider } from "@/components/auth/session-provider"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 
@@ -40,11 +41,13 @@ export default function RootLayout({
   return (
     <html lang="ko">
       <body className={`font-sans antialiased`} suppressHydrationWarning>
+        <SessionProvider>
         <div className="flex min-h-screen flex-col">
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        </SessionProvider>
         <Analytics />
       </body>
     </html>

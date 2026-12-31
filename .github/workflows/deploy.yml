@@ -24,7 +24,7 @@ jobs:
           pnpm --version
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build project
         run: pnpm run build
@@ -47,5 +47,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /home/ubuntu/automated-trading-system
-            docker compose down
-            docker compose up -d --build
+            set -e
+            # 환경변수가 빠졌거나 빌드가 실패하면, 돌고 있는 화면을 내리지 않고 여기서 멈춘다.
+            docker compose config -q
+            docker compose build
+            docker compose up -d

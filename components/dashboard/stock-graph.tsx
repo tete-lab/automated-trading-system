@@ -13,15 +13,17 @@ import {
 import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import {Stock} from "@/components/dashboard/stock";
+import type { Stock } from "@/components/dashboard/stock";
+import type { DailyPrice } from "@/lib/api";
 
 interface StockDailyProps {
-  selectedStock?: Stock | null;
+  selectedStock: Stock | null;
+  prices?: DailyPrice[];
 }
 
-export function StockGraph({ selectedStock }: StockDailyProps){
+export function StockGraph({ selectedStock, prices }: StockDailyProps){
 
-  const stockName = selectedStock?.name || "선택된 종목";
+  const stockName = selectedStock?.stockName || "선택된 종목";
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
@@ -104,76 +106,6 @@ export function StockGraph({ selectedStock }: StockDailyProps){
     // @ts-ignore
     sma50Ref.current = chart.addSeries(LineSeries, { ...lineOptions, color: "#9B59B6", lineStyle: 2 });
 
-    // PDF 기반 정제 데이터 + 거래량(value) 추가
-    const dummyData = [
-      // 2025년 10월 데이터
-      { time: "2025-10-30", open: 101700, high: 105800, low: 100700, close: 104300, volume: 58920995 }, // [cite: 10]
-      { time: "2025-10-31", open: 109200, high: 109200, low: 101500, close: 107700, volume: 79465688 }, // [cite: 10]
-
-      // 2025년 11월 데이터
-      { time: "2025-11-03", open: 105500, high: 111500, low: 105500, close: 111300, volume: 51153623 }, //
-      { time: "2025-11-04", open: 111500, high: 113400, low: 102100, close: 104200, volume: 57975690 }, //
-      { time: "2025-11-05", open: 103500, high: 103800, low: 96700, close: 100300, volume: 81789273 },  //
-      { time: "2025-11-06", open: 101600, high: 104700, low: 98800, close: 99600, volume: 47976118 },   //
-      { time: "2025-11-07", open: 97800, high: 100300, low: 94000, close: 97500, volume: 40533295 },    //
-      { time: "2025-11-10", open: 98000, high: 101300, low: 97700, close: 101300, volume: 37426697 },   //
-      { time: "2025-11-11", open: 103200, high: 106000, low: 102000, close: 104100, volume: 45942879 }, //
-      { time: "2025-11-12", open: 104000, high: 104300, low: 101600, close: 103900, volume: 29288027 }, //
-      { time: "2025-11-13", open: 102500, high: 104200, low: 102300, close: 102600, volume: 27930989 }, //
-      { time: "2025-11-14", open: 100400, high: 100900, low: 97000, close: 97500, volume: 36940812 },   //
-      { time: "2025-11-17", open: 99000, high: 101000, low: 98600, close: 100200, volume: 26710103 },   //
-      { time: "2025-11-18", open: 98600, high: 100900, low: 97500, close: 98100, volume: 26900751 },    //
-      { time: "2025-11-19", open: 97700, high: 97900, low: 94600, close: 97700, volume: 29310533 },     //
-      { time: "2025-11-20", open: 99400, high: 102900, low: 99100, close: 101400, volume: 40559094 },   //
-      { time: "2025-11-21", open: 97400, high: 98100, low: 93500, close: 94400, volume: 40958515 },     //
-      { time: "2025-11-24", open: 96700, high: 99000, low: 95700, close: 97000, volume: 42828059 },     //
-      { time: "2025-11-25", open: 98800, high: 101500, low: 97800, close: 98700, volume: 28150998 },    //
-      { time: "2025-11-26", open: 100100, high: 103200, low: 99300, close: 103100, volume: 35637269 },  //
-      { time: "2025-11-27", open: 104300, high: 105500, low: 102700, close: 103400, volume: 28679291 }, //
-      { time: "2025-11-28", open: 103500, high: 103800, low: 100500, close: 101500, volume: 23409549 }, //
-
-      // 2025년 12월 데이터
-      { time: "2025-12-01", open: 101500, high: 102800, low: 99900, close: 100600, volume: 18061869 },  //
-      { time: "2025-12-02", open: 101000, high: 104000, low: 100800, close: 104000, volume: 21321056 }, //
-      { time: "2025-12-03", open: 104300, high: 105500, low: 103900, close: 104700, volume: 23745599 }, //
-      { time: "2025-12-04", open: 104000, high: 105300, low: 102000, close: 104900, volume: 19390830 }, //
-      { time: "2025-12-05", open: 104700, high: 108400, low: 104300, close: 108200, volume: 30906604 }, //
-      { time: "2025-12-08", open: 111500, high: 112000, low: 108000, close: 109500, volume: 25145683 }, //
-      { time: "2025-12-09", open: 107500, high: 110600, low: 107300, close: 108400, volume: 20936599 }, //
-      { time: "2025-12-10", open: 108400, high: 109800, low: 107400, close: 108500, volume: 20201909 }, //
-      { time: "2025-12-11", open: 108700, high: 110500, low: 107300, close: 107700, volume: 33736537 }, //
-      { time: "2025-12-12", open: 107300, high: 108900, low: 106100, close: 108500, volume: 20527997 }, //
-      { time: "2025-12-15", open: 106200, high: 106400, low: 104600, close: 105600, volume: 31033350 }, //
-      { time: "2025-12-16", open: 105800, high: 105800, low: 102700, close: 103400, volume: 26066595 }, //
-      { time: "2025-12-17", open: 103500, high: 108200, low: 103300, close: 108100, volume: 11651979 }, //
-      { time: "2025-12-18", open: 104400, high: 109300, low: 104400, close: 108100, volume: 3006672 },  //
-      { time: "2025-12-19", open: 108900, high: 109800, low: 106200, close: 106600, volume: 35835103 }, //
-      { time: "2025-12-22", open: 108500, high: 110700, low: 108300, close: 110700, volume: 38723282 }, //
-      { time: "2025-12-23", open: 111000, high: 112500, low: 110400, close: 111500, volume: 30330158 }, //
-      { time: "2025-12-24", open: 112000, high: 112500, low: 110900, close: 111300, volume: 18266922 }, //
-      { time: "2025-12-26", open: 112000, high: 117100, low: 111600, close: 117000, volume: 49719900 }, //
-      { time: "2025-12-29", open: 117300, high: 120300, low: 116000, close: 118800, volume: 33785290 }, //
-      { time: "2025-12-30", open: 119400, high: 121200, low: 118700, close: 120400, volume: 27688959 }, //
-
-      // 2026년 1월 데이터
-      { time: "2026-01-02", open: 120200, high: 129600, low: 120000, close: 129300, volume: 42351732 }  //
-    ];
-
-    candlestickSeriesRef.current.setData(dummyData);
-
-    // 거래량 데이터 매핑 (가격 상승 시 빨강, 하락 시 파랑/회색 처리 가능)
-    volumeSeriesRef.current.setData(dummyData.map(d => ({
-      time: d.time,
-      value: d.volume,
-      color: d.close >= d.open ? "rgba(239, 83, 80, 0.3)" : "rgba(38, 166, 154, 0.3)"
-    })));
-
-    // 이평선 데이터 매핑 (곡선형 적용)
-    ema12Ref.current.setData(dummyData.map(d => ({ time: d.time, value: d.close * 1.01 })));
-    ema26Ref.current.setData(dummyData.map(d => ({ time: d.time, value: d.close * 1.02 })));
-    sma20Ref.current.setData(dummyData.map(d => ({ time: d.time, value: d.close * 0.98 })));
-    sma50Ref.current.setData(dummyData.map(d => ({ time: d.time, value: d.close * 0.97 })));
-
     // 툴팁 로직 (거래량 정보 포함)
     chart.subscribeCrosshairMove((param) => {
       const tooltip = tooltipRef.current;
@@ -213,6 +145,27 @@ export function StockGraph({ selectedStock }: StockDailyProps){
       chart.remove();
     };
   }, []);
+
+  // 종목이 바뀌면 수집된 시세로 차트를 다시 그린다. 값이 없는 날은 그리지 않는다.
+  useEffect(() => {
+    const days = prices ?? [];
+    const candles = days.filter(d => d.openPrice !== null && d.highPrice !== null && d.lowPrice !== null);
+    candlestickSeriesRef.current?.setData(candles.map(d => ({
+      time: d.baseDate, open: d.openPrice, high: d.highPrice, low: d.lowPrice, close: d.closePrice,
+    })));
+    volumeSeriesRef.current?.setData(candles.filter(d => d.volume !== null).map(d => ({
+      time: d.baseDate,
+      value: d.volume,
+      color: d.closePrice >= d.openPrice! ? "rgba(239, 83, 80, 0.3)" : "rgba(38, 166, 154, 0.3)",
+    })));
+    const line = (key: "ema12" | "ema26" | "sma20" | "sma50") =>
+      days.filter(d => d[key] !== null).map(d => ({ time: d.baseDate, value: d[key] }));
+    ema12Ref.current?.setData(line("ema12"));
+    ema26Ref.current?.setData(line("ema26"));
+    sma20Ref.current?.setData(line("sma20"));
+    sma50Ref.current?.setData(line("sma50"));
+    chartRef.current?.timeScale().fitContent();
+  }, [prices]);
 
   return (
       <Card className="p-6 rounded-2xl relative shadow-sm border-slate-200">

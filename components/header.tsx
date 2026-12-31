@@ -2,47 +2,32 @@
 
 import Link from "next/link"
 import { useState, useEffect } from "react"
-import { Moon, Sun, Menu, X, User, History, Settings, ChevronDown, Check } from "lucide-react"
+import { Moon, Sun, Menu, X, User, History, Settings, ChevronDown, Check, LogOut } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
+import { useSession } from "@/components/auth/session-provider"
+import type { Account } from "@/lib/api"
 import { cn } from "@/lib/utils"
-
-// Dummy Account Data
-interface Account {
-  id: string
-  accountNumber: string
-  accountName: string
-  isActive: boolean
-}
-
-const DUMMY_ACCOUNTS: Account[] = [
-  { id: "1", accountNumber: "1234567890", accountName: "메인 계좌", isActive: true },
-  { id: "2", accountNumber: "0987654321", accountName: "서브 계좌", isActive: false },
-  { id: "3", accountNumber: "1112223333", accountName: "투자 계좌", isActive: true },
-]
 
 export function Header() {
   const [isDark, setIsDark] = useState(false)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   
-  // Account State
-  const [accounts, setAccounts] = useState<Account[]>(DUMMY_ACCOUNTS)
-  const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
   const [isAccountOpen, setIsAccountOpen] = useState(false)
+  const { member, accounts, selectedAccount, selectAccount } = useSession()
 
   useEffect(() => {
-    // Check initial theme
-    const root = document.documentElement
-    setIsDark(root.classList.contains("dark"))
-    
-    // Set initial active account
-    const firstActive = accounts.find(a => a.isActive)
-    if (firstActive) setSelectedAccount(firstActive)
+    setIsDark(document.documentElement.classList.contains("dark"))
   }, [])
+
+  const handleLogout = async () => {
+    await fetch("/api/auth/logout", { method: "POST" })
+    window.location.assign("/login")
+  }
 
   const toggleTheme = () => {
     const root = document.documentElement
@@ -55,8 +40,8 @@ export function Header() {
   }
 
   const handleAccountSelect = (account: Account) => {
-    if (!account.isActive) return
-    setSelectedAccount(account)
+    if (account.isActive !== "Y") return
+    selectAccount(account.accountId)
     setIsAccountOpen(false)
   }
 
@@ -82,34 +67,34 @@ export function Header() {
                         aria-expanded={isAccountOpen}
                         className="justify-between h-9 px-3 text-xs md:text-sm font-normal border-border bg-background hover:bg-accent hover:text-accent-foreground"
                     >
-                      <span className="md:hidden truncate max-w-[80px]">{selectedAccount.accountName}</span>
-                      <span className="hidden md:inline truncate">{selectedAccount.accountName} / {selectedAccount.accountNumber}</span>
+                      <span className="md:hidden truncate max-w-[80px]">{selectedAccount.accountName || selectedAccount.accountNum}</span>
+                      <span className="hidden md:inline truncate">{selectedAccount.accountName || "이름 없음"} / {selectedAccount.accountNum}</span>
                       <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                   </PopoverTrigger>
                   <PopoverContent className="w-[240px] p-0" align="end">
                     <div className="p-1">
-                        {accounts.map((account) => (
+                        {accounts?.map((account) => (
                             <div
-                                key={account.id}
+                                key={account.accountId}
                                 onClick={() => handleAccountSelect(account)}
                                 className={cn(
                                     "relative flex cursor-default select-none items-center rounded-sm px-2 py-2 text-sm outline-none transition-colors",
-                                    account.isActive 
+                                    account.isActive === "Y"
                                         ? "hover:bg-accent hover:text-accent-foreground cursor-pointer" 
                                         : "opacity-50 cursor-not-allowed text-muted-foreground",
-                                    selectedAccount.id === account.id && "bg-accent/50"
+                                    selectedAccount.accountId === account.accountId && "bg-accent/50"
                                 )}
                             >
                                 <div className="flex flex-col w-full">
                                     <div className="flex items-center justify-between">
-                                        <span className="font-medium">{account.accountName}</span>
-                                        {selectedAccount.id === account.id && (
+                                        <span className="font-medium">{account.accountName || "이름 없음"}</span>
+                                        {selectedAccount.accountId === account.accountId && (
                                             <Check className="h-4 w-4" />
                                         )}
                                     </div>
-                                    <span className="text-xs text-muted-foreground">{account.accountNumber}</span>
-                                    {!account.isActive && <span className="text-[10px] text-red-500 mt-1">비활성화</span>}
+                                    <span className="text-xs text-muted-foreground">{account.accountNum}</span>
+                                    {account.isActive !== "Y" && <span className="text-[10px] text-red-500 mt-1">비활성화</span>}
                                 </div>
                             </div>
                         ))}
@@ -191,14 +176,24 @@ export function Header() {
 
             {/* Menu items */}
             <nav className="flex flex-col gap-2 p-4">
-              <Link
-                href="/login"
-                onClick={toggleMenu}
-                className="flex items-center gap-3 rounded-lg px-4 py-3 text-foreground hover:bg-accent transition-colors"
-              >
-                <User className="h-5 w-5" />
-                <span className="font-medium">로그인</span>
-              </Link>
+              {member ? (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-left text-foreground hover:bg-accent transition-colors"
+                >
+                  <LogOut className="h-5 w-5" />
+                  <span className="font-medium">로그아웃 ({member.name})</span>
+                </button>
+              ) : (
+                <Link
+                  href="/login"
+                  onClick={toggleMenu}
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-foreground hover:bg-accent transition-colors"
+                >
+                  <User className="h-5 w-5" />
+                  <span className="font-medium">로그인</span>
+                </Link>
+              )}
               <Link
                   href="/trade-schedule"
                   onClick={toggleMenu}
@@ -231,14 +226,16 @@ export function Header() {
                 <Settings className="h-5 w-5" />
                 <span className="font-medium">설정</span>
               </Link>
-              <Link
-                  href="/super-settings"
-                  onClick={toggleMenu}
-                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-foreground hover:bg-accent transition-colors"
-              >
-                <Settings className="h-5 w-5" />
-                <span className="font-medium">마스터설정</span>
-              </Link>
+              {member?.role === "ADMIN" && (
+                <Link
+                    href="/super-settings"
+                    onClick={toggleMenu}
+                    className="flex items-center gap-3 rounded-lg px-4 py-3 text-foreground hover:bg-accent transition-colors"
+                >
+                  <Settings className="h-5 w-5" />
+                  <span className="font-medium">마스터설정</span>
+                </Link>
+              )}
             </nav>
           </div>
         </div>

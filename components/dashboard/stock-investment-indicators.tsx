@@ -1,173 +1,61 @@
 "use client"
-import { Card } from "@/components/ui/card";
-import { HelpCircle } from "lucide-react";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import {Stock} from "@/components/dashboard/stock";
+
+import { HelpCircle } from "lucide-react"
+import { Card } from "@/components/ui/card"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
+import { formatNumber, type Stock } from "@/components/dashboard/stock"
+import type { Fundamental } from "@/lib/api"
+
 interface InvestmentIndicatorsProps {
-    selectedStock?: Stock | null;
+  selectedStock: Stock | null
+  fundamental?: Fundamental
+  loading: boolean
 }
 
-export function StockInvestmentIndicators({ selectedStock }: InvestmentIndicatorsProps) {
-    return (
-        <>
-            <Card className="p-6 rounded-2xl">
-                <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">투자 지표</h3>
-                    <div className="text-xs text-muted-foreground">16:05 기준</div>
-                </div>
-                {!selectedStock ? (
-                    <div className="text-center text-gray-500 py-8">
-                        종목을 선택하면 투자별 지표가 표시됩니다.
-                    </div>
-                ) : (
-                    <TooltipProvider>
-                        <div className="grid grid-cols-2 gap-6">
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">PER (배)</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
+const INDICATORS: { key: keyof Fundamental; label: string; suffix: string; help: string }[] = [
+  { key: "per", label: "PER", suffix: "배", help: "주가수익비율 - 주가를 주당순이익으로 나눈 값입니다." },
+  { key: "eps", label: "EPS", suffix: "원", help: "주당순이익 - 한 주가 벌어들인 순이익입니다." },
+  { key: "psr", label: "PSR", suffix: "배", help: "주가매출비율 - 주가를 주당매출액으로 나눈 값입니다." },
+  { key: "bps", label: "BPS", suffix: "원", help: "주당순자산 - 순자산을 주식 수로 나눈 값입니다." },
+  { key: "pbr", label: "PBR", suffix: "배", help: "주가순자산비율 - 주가를 주당순자산으로 나눈 값입니다." },
+  { key: "roe", label: "ROE", suffix: "%", help: "자기자본이익률 - 자기자본으로 얼마나 이익을 냈는지 나타냅니다." },
+  { key: "divRate", label: "주당 배당금", suffix: "원", help: "한 주에 지급하는 배당금입니다." },
+  { key: "divYield", label: "배당 수익률", suffix: "%", help: "주가 대비 배당금의 비율입니다." },
+]
 
-                                    </div>
-                                    <span className="font-semibold">8.484</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">PSR (배)</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
+export function StockInvestmentIndicators({ selectedStock, fundamental, loading }: InvestmentIndicatorsProps) {
+  const updatedAt = fundamental?.updatedAt && fundamental.updatedAt !== "null" ? fundamental.updatedAt.slice(0, 10) : null
 
-                                    </div>
-                                    <span className="font-semibold">0.0배</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">PBR (배)</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
-
-                                    </div>
-                                    <span className="font-semibold">0.8배</span>
-                                </div>
-                            </div>
-                            <div className="space-y-3">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">EPS</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
-
-                                    </div>
-                                    <span className="font-semibold">14,927원</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">BPS</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
-
-                                    </div>
-                                    <span className="font-semibold">164,568원</span>
-                                </div>
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-1">
-                                        <span className="text-sm text-muted-foreground">ROE</span>
-                                        <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <HelpCircle className="h-3 w-3 text-muted-foreground cursor-help" />
-                                            </TooltipTrigger>
-                                            <TooltipContent className="max-w-xs">
-                                                <p className="text-xs leading-relaxed">
-                                                    주가수익비율 - 주가를 주당순이익으로 나눈 값으로, 주식이 얼마나 비싸게 거래되고 있는지를 나타냅니다.
-                                                </p>
-                                            </TooltipContent>
-                                        </Tooltip>
-
-                                    </div>
-                                    <span className="font-semibold">9.9%</span>
-                                </div>
-                            </div>
-                        </div>
-                    </TooltipProvider>
-                )}
-            </Card>
-            <Card className="p-6 rounded-2xl">
-                <div className="flex items-center justify-between">
-                    <h3 className="font-semibold">배당 지표</h3>
-                </div>
-                {!selectedStock ? (
-                    <div className="text-center text-gray-500 py-8">
-                        종목을 선택하면 배당 지표가 표시됩니다.
-                    </div>
-                ) : (
-                    <div>
-                        <div className="flex items-center justify-between">
-                            <h3 className="font-semibold">배당</h3>
-                            <div className="text-xs text-muted-foreground">16:05 기준</div>
-                        </div>
-                        <div className="border-t border-gray-100 space-y-2">
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-muted-foreground">최근</span>
-                                <span className="font-semibold">3천</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-muted-foreground">주당 배당금</span>
-                                <span className="font-semibold">연 3,568원</span>
-                            </div>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm text-muted-foreground">수익률 (%)</span>
-                                <span className="font-semibold">연 2.86%</span>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </Card>
-        </>
-    )
+  return (
+    <Card className="rounded-2xl p-6">
+      <div className="flex items-center justify-between">
+        <h3 className="font-semibold">투자 지표</h3>
+        {updatedAt && <span className="text-xs text-muted-foreground">{updatedAt} 기준</span>}
+      </div>
+      {!fundamental ? (
+        <p className="py-8 text-center text-muted-foreground">
+          {!selectedStock ? "종목을 선택하면 투자 지표가 표시됩니다." : loading ? "불러오는 중..." : "수집된 투자 지표가 없습니다."}
+        </p>
+      ) : (
+        <TooltipProvider>
+          <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+            {INDICATORS.map(({ key, label, suffix, help }) => (
+              <div key={key} className="flex items-center justify-between">
+                <dt className="flex items-center gap-1 text-sm text-muted-foreground">
+                  {label}
+                  <Tooltip>
+                    <TooltipTrigger aria-label={`${label} 설명`}>
+                      <HelpCircle className="h-3 w-3" />
+                    </TooltipTrigger>
+                    <TooltipContent className="max-w-xs"><p className="text-xs leading-relaxed">{help}</p></TooltipContent>
+                  </Tooltip>
+                </dt>
+                <dd className="font-semibold">{formatNumber(fundamental[key] as number | null, suffix)}</dd>
+              </div>
+            ))}
+          </dl>
+        </TooltipProvider>
+      )}
+    </Card>
+  )
 }

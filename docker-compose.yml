@@ -4,4 +4,7 @@ services:
     container_name: automated-trading-system
     ports:
       - "3002:3002"
+    environment:
+      # 서버의 .env 파일에서 읽는다. 없으면 컨테이너를 만들지 않고 멈춘다.
+      ATS_API_URL: ${ATS_API_URL:?서버의 .env 파일에 ATS_API_URL(백엔드 주소)이 필요합니다}
     restart: always
