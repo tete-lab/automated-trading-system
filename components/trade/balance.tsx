@@ -58,7 +58,9 @@ export function HoldingsPanel({ data, onSelect }: { data: TradeDashboard; onSele
                   {item.qty !== null && <span>{number(item.qty)}주 · 현재가 {won(item.currentPrice)}</span>}
                   {item.qty === null && !item.simulated && <Badge tone="warn">키움 잔고에 없음</Badge>}
                   {item.autoQty > 0 && <Badge>{item.simulated ? "모의 실행" : "자동매매"} {number(item.autoQty)}주 · 매입 {won(item.autoCost)}</Badge>}
+                  {item.sellSkippedReason && <Badge tone="warn">자동 매도 판단 안 함</Badge>}
                 </p>
+                {item.sellSkippedReason && <p className="mt-1 break-words text-xs text-amber-800 dark:text-amber-300">{item.sellSkippedReason}</p>}
               </div>
               <div className="shrink-0 text-right tabular-nums">
                 <p className="font-medium">{won(item.evalAmount)}</p>

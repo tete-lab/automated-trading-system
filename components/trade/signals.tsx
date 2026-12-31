@@ -10,7 +10,8 @@ import { DECISION_LABEL, number, sideColor, won } from "@/lib/trade"
 import { cn } from "@/lib/utils"
 
 const FILTERS = {
-  active: { label: "신호 있음", match: (s: TradeSignal) => s.decision === "BUY" || s.decision === "SELL" || s.decision === "CONFLICT" },
+  // 매도 신호가 나올 수 없는 보유 종목도 놓치지 않게 함께 보여준다.
+  active: { label: "신호 있음", match: (s: TradeSignal) => s.sellSkipped || s.decision === "BUY" || s.decision === "SELL" || s.decision === "CONFLICT" },
   mine: { label: "내 거래 종목", match: (s: TradeSignal) => s.fromAccount },
   top: { label: "거래대금 상위", match: (s: TradeSignal) => s.rankNo !== null },
   all: { label: "전체", match: () => true },
@@ -20,6 +21,7 @@ function StatusBadge({ signal }: { signal: TradeSignal }) {
   if (signal.status === "ORDERED") return <Badge tone="good">주문함</Badge>
   if (signal.status === "EXPIRED") return <Badge>주문 없이 끝남</Badge>
   if (signal.status === "WAITING") return signal.actionable ? <Badge tone="warn">주문 대기</Badge> : <Badge>팔 수량 없음</Badge>
+  if (signal.sellSkipped) return <Badge tone="warn">자동 매도 판단 안 함</Badge>
   return null
 }
 

@@ -97,6 +97,8 @@ export interface Holding {
   autoQty: number
   autoCost: number
   simulated: boolean
+  /** 자동으로 팔 수 있는 종목인데 판단하지 않았으면 그 이유 */
+  sellSkippedReason: string | null
 }
 
 export interface TradeOrder {
@@ -157,6 +159,8 @@ export interface TradeSignal {
   status: "NONE" | "WAITING" | "ORDERED" | "EXPIRED"
   statusReason: string | null
   actionable: boolean
+  /** 자동으로 팔 수 있는 보유 종목인데 판단하지 않았으면 true */
+  sellSkipped: boolean
 }
 
 export interface TradeSignals { baseDate: string | null; tradeDate: string | null; signals: TradeSignal[] }
