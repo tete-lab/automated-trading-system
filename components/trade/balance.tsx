@@ -7,7 +7,7 @@ function Item({ label, value, className }: { label: string; value: string; class
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className={cn("mt-1 truncate font-semibold tabular-nums sm:text-lg", className)}>{value}</dd>
+      <dd className={cn("mt-1 break-words font-semibold tabular-nums sm:text-lg", className)}>{value}</dd>
     </div>
   )
 }

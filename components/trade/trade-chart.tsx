@@ -28,10 +28,10 @@ export function TradeChart({ base, stock }: { base: string; stock: { stockCode: 
       layout: { background: { type: ColorType.Solid, color: "transparent" }, textColor: "#888" },
       grid: { vertLines: { visible: false }, horzLines: { color: "rgba(128,128,128,0.15)" } },
       rightPriceScale: { borderVisible: false },
-      timeScale: { borderVisible: false },
+      timeScale: { borderVisible: false, rightOffset: 5 }, // 마지막 날 표시 글자가 잘리지 않게 둔다
     })
     const candles = prices.data.filter((d) => d.openPrice !== null && d.highPrice !== null && d.lowPrice !== null)
-    const series = chart.addSeries(CandlestickSeries, { upColor: RED, downColor: BLUE, borderVisible: false, wickUpColor: RED, wickDownColor: BLUE })
+    const series = chart.addSeries(CandlestickSeries, { upColor: RED, downColor: BLUE, borderVisible: false, wickUpColor: RED, wickDownColor: BLUE, priceFormat: { type: "price", precision: 0, minMove: 1 } })
     series.setData(candles.map((d) => ({ time: d.baseDate, open: d.openPrice!, high: d.highPrice!, low: d.lowPrice!, close: d.closePrice })))
     const line = (points: TradeChartData["shortLine"], color: string) =>
       chart.addSeries(LineSeries, { color, lineWidth: 2, priceLineVisible: false, lastValueVisible: false }).setData(points.map((p) => ({ time: p.date, value: p.value })))
