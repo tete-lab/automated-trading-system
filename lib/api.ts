@@ -48,6 +48,152 @@ export interface Fundamental {
   updatedAt: string | null
 }
 
+export type TradeMode = "OFF" | "DRY_RUN" | "MOCK" | "LIVE"
+export type Side = "BUY" | "SELL"
+export type Decision = "BUY" | "SELL" | "NONE" | "CONFLICT" | "EXCLUDED"
+export type OrderStatus = "SENDING" | "ACCEPTED" | "PARTIAL" | "FILLED" | "CANCELED" | "EXPIRED" | "REJECTED" | "NOT_SENT" | "UNKNOWN"
+
+export interface TradeSetting {
+  sellScope: "AUTO_ONLY" | "ALL"
+  crossBasis: "SMA" | "MACD"
+  shortPeriod: number
+  longPeriod: number
+  rsiPeriod: number
+  buyRsi: number
+  sellRsi: number
+  buyCombine: "OR" | "AND"
+  sellCombine: "OR" | "AND"
+  sellOrderType: "LIMIT" | "MARKET"
+  perOrderAmount: number
+  dailyBuyAmount: number
+  dailyOrderCount: number
+  perStockAmount: number
+  maxPositions: number
+  dailyLossLimit: number
+  maxQuoteAgeSec: number
+}
+
+export interface Balance {
+  deposit: number | null
+  orderable: number | null
+  purchaseAmount: number | null
+  evalAmount: number | null
+  profit: number | null
+  profitRate: number | null
+  totalAsset: number | null
+  syncedAt: string
+}
+
+/** 모의 실행으로만 산 종목이면 qty부터 profit까지 null이다. */
+export interface Holding {
+  stockCode: string
+  stockName: string
+  qty: number | null
+  currentPrice: number | null
+  purchaseAmount: number | null
+  evalAmount: number | null
+  profit: number | null
+  autoQty: number
+  autoCost: number
+}
+
+export interface TradeOrder {
+  id: number
+  mode: TradeMode
+  stockCode: string
+  stockName: string
+  side: Side
+  orderType: "LIMIT" | "MARKET"
+  qty: number
+  price: number
+  status: OrderStatus
+  message: string | null
+  reason: string
+  filledQty: number
+  filledPrice: number
+  orderDate: string
+  requestedAt: string
+  brokerOrderNo: string | null
+}
+
+export interface TradeDashboard {
+  mode: TradeMode
+  stopped: boolean
+  schedulerEnabled: boolean
+  liveEnabledOnServer: boolean
+  virtualAccount: boolean
+  hasApiKey: boolean
+  blockedReason: string | null
+  setting: TradeSetting
+  balance: Balance | null
+  syncError: string | null
+  syncErrorAt: string | null
+  holdings: Holding[]
+  today: { buyAmount: number; orderCount: number; realizedProfit: number; positionCount: number; lossHalted: boolean }
+  signalBaseDate: string | null
+  openOrders: TradeOrder[]
+}
+
+export interface TradeSignal {
+  id: number
+  baseDate: string
+  stockCode: string
+  stockName: string
+  fromAccount: boolean
+  rankNo: number | null
+  tradeValue: number | null
+  decision: Decision
+  reason: string
+  closePrice: number | null
+  shortValue: number | null
+  longValue: number | null
+  rsi: number | null
+  status: "NONE" | "WAITING" | "ORDERED" | "EXPIRED"
+  statusReason: string | null
+  actionable: boolean
+}
+
+export interface TradeSignals { baseDate: string | null; tradeDate: string | null; signals: TradeSignal[] }
+
+export interface BrokerOrder {
+  orderDate: string
+  orderTime: string | null
+  orderNo: string
+  stockCode: string
+  stockName: string
+  side: Side | null
+  kind: string
+  qty: number
+  price: number
+  filledQty: number
+  filledPrice: number
+  remainingQty: number
+  auto: boolean
+}
+
+export interface TradeHistory { autoOrders: TradeOrder[]; brokerOrders: BrokerOrder[] }
+
+export interface TradeLog {
+  id: number
+  at: string
+  firstAt: string
+  mode: TradeMode
+  stockCode: string | null
+  side: Side | null
+  code: string
+  message: string
+  repeatCount: number
+}
+
+export interface TradeChartData {
+  shortLabel: string
+  longLabel: string
+  shortLine: { date: string; value: number }[]
+  longLine: { date: string; value: number }[]
+  signals: { date: string; decision: Decision; reason: string }[]
+  fills: { date: string; side: Side; qty: number; price: number; mode: TradeMode | null }[]
+}
+
 export class ApiError extends Error {
   constructor(readonly status: number, message: string) {
     super(message)

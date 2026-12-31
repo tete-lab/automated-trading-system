@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react"
 import { Edit2, Plus, Trash2 } from "lucide-react"
 import { useSession } from "@/components/auth/session-provider"
-import { NotConnected } from "@/components/not-connected"
+import { TradeSettings } from "@/components/trade/trade-settings"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -49,7 +49,7 @@ export default function Settings() {
       <div className="mx-auto max-w-6xl p-4 lg:p-6">
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-foreground">설정</h1>
-          <p className="mt-1 text-muted-foreground">키움 계좌와 API 키 등록</p>
+          <p className="mt-1 text-muted-foreground">키움 계좌, API 키, 자동매매 규칙</p>
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -70,7 +70,7 @@ export default function Settings() {
                 return saved
               }}
             />
-            <NotConnected title="거래 Lock" description="자동 거래를 멈추는 스위치입니다. 키움 주문 연동과 함께 제공됩니다." />
+            <TradeSettings />
           </div>
 
           <Card className="h-fit rounded-2xl p-6">

@@ -8,7 +8,7 @@ import { StockGraph } from "@/components/dashboard/stock-graph"
 import { StockInfo } from "@/components/dashboard/stock-info"
 import { StockInvestmentIndicators } from "@/components/dashboard/stock-investment-indicators"
 import { StockSearch } from "@/components/dashboard/stock-search"
-import { NotConnected } from "@/components/not-connected"
+import { TradeSummary } from "@/components/trade/trade-summary"
 import { useApi } from "@/hooks/use-api"
 import type { DailyPrice, Fundamental } from "@/lib/api"
 
@@ -43,7 +43,7 @@ export default function TradingDashboard() {
           <StockGraph selectedStock={selectedStock} prices={prices.data} />
         </div>
         <div className="lg:col-span-3">
-          <NotConnected title="자동 거래 설정" description="키움 주문 연동이 끝나면 종목별 자동 매수와 매도를 설정할 수 있습니다." />
+          <TradeSummary />
         </div>
       </div>
     </div>

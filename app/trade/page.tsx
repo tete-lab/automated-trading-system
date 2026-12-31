@@ -1,0 +1,38 @@
+"use client"
+
+import { useState } from "react"
+import { BalancePanel, HoldingsPanel } from "@/components/trade/balance"
+import { OpenOrdersPanel } from "@/components/trade/orders"
+import { SignalsPanel } from "@/components/trade/signals"
+import { TradeChart } from "@/components/trade/trade-chart"
+import { TradeLogsPanel } from "@/components/trade/trade-logs"
+import { TradeStatus } from "@/components/trade/trade-status"
+import { Empty, Page, Panel, tradeFallback } from "@/components/trade/ui"
+import { useTrade } from "@/hooks/use-trade"
+
+export default function TradePage() {
+  const trade = useTrade()
+  const { data, base } = trade
+  const [stock, setStock] = useState<{ stockCode: string; stockName: string }>()
+  const fallback = tradeFallback(trade)
+
+  return (
+    <Page title="자동매매" description="한투 시세로 신호를 만들고 키움으로 주문합니다">
+      {fallback || !data || !base ? <Panel title="거래 모드">{fallback}</Panel> : (
+        <>
+          <TradeStatus trade={trade} data={data} />
+          <BalancePanel data={data} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+            <HoldingsPanel data={data} onSelect={setStock} />
+            <OpenOrdersPanel trade={trade} orders={data.openOrders} />
+          </div>
+          <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">
+            <SignalsPanel trade={trade} selected={stock?.stockCode} onSelect={setStock} />
+            {stock ? <TradeChart key={`${base}-${stock.stockCode}`} base={base} stock={stock} /> : <Panel title="종목 추이"><Empty>신호나 보유 종목에서 종목을 고르면 차트가 나옵니다.</Empty></Panel>}
+          </div>
+          <TradeLogsPanel trade={trade} />
+        </>
+      )}
+    </Page>
+  )
+}

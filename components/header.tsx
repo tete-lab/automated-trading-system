@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState, useEffect } from "react"
-import { Moon, Sun, Menu, X, User, History, Settings, ChevronDown, Check, LogOut } from "lucide-react"
+import { Moon, Sun, Menu, X, User, History, Settings, ChevronDown, Check, LogOut, Bot } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Popover,
@@ -106,6 +106,12 @@ export function Header() {
             <nav className="hidden items-center gap-6 md:flex ml-2">
               {/* Desktop Navigation - hidden on mobile */}
               <Link
+                  href="/trade"
+                  className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                자동매매
+              </Link>
+              <Link
                   href="/trade-schedule"
                   className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -194,6 +200,14 @@ export function Header() {
                   <span className="font-medium">로그인</span>
                 </Link>
               )}
+              <Link
+                  href="/trade"
+                  onClick={toggleMenu}
+                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-foreground hover:bg-accent transition-colors"
+              >
+                <Bot className="h-5 w-5" />
+                <span className="font-medium">자동매매</span>
+              </Link>
               <Link
                   href="/trade-schedule"
                   onClick={toggleMenu}
