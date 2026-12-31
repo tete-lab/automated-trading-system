@@ -8,7 +8,7 @@ import { MODE_LABEL, ORDER_STATUS_LABEL, SIDE_LABEL, dateTime, number, sideColor
 import { cn } from "@/lib/utils"
 
 const tone = (status: OrderStatus) =>
-  status === "UNKNOWN" ? "danger" : status === "REJECTED" || status === "THROTTLED" || status === "NOT_SENT" ? "warn" : status === "FILLED" ? "good" : "plain"
+  status === "UNKNOWN" ? "danger" : status === "REJECTED" || status === "THROTTLED" || status === "UNPLACED" || status === "NOT_SENT" ? "warn" : status === "FILLED" ? "good" : "plain"
 
 /** 응답을 못 받은 주문을 키움 주문에 연결하거나, 접수되지 않은 것으로 정리한다. */
 function ResolveOrder({ order, trade }: { order: TradeOrder; trade: Trade }) {

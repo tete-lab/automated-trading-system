@@ -5,7 +5,7 @@ export const SIDE_LABEL: Record<Side, string> = { BUY: "매수", SELL: "매도" 
 export const DECISION_LABEL: Record<Decision, string> = { BUY: "매수", SELL: "매도", NONE: "신호 없음", CONFLICT: "신호 충돌", EXCLUDED: "판단 제외" }
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   SENDING: "전송 중", ACCEPTED: "접수", PARTIAL: "일부 체결", FILLED: "체결", CANCELED: "취소", EXPIRED: "장 마감",
-  REJECTED: "거부", THROTTLED: "요청 초과로 거부", NOT_SENT: "보내지 않음", UNKNOWN: "확인 필요",
+  REJECTED: "거부", THROTTLED: "요청 초과로 거부", UNPLACED: "접수되지 않음", NOT_SENT: "보내지 않음", UNKNOWN: "확인 필요",
 }
 
 /** 값이 없으면 0이 아니라 "-"로 보여준다. */

@@ -51,7 +51,7 @@ export interface Fundamental {
 export type TradeMode = "OFF" | "DRY_RUN" | "MOCK" | "LIVE"
 export type Side = "BUY" | "SELL"
 export type Decision = "BUY" | "SELL" | "NONE" | "CONFLICT" | "EXCLUDED"
-export type OrderStatus = "SENDING" | "ACCEPTED" | "PARTIAL" | "FILLED" | "CANCELED" | "EXPIRED" | "REJECTED" | "THROTTLED" | "NOT_SENT" | "UNKNOWN"
+export type OrderStatus = "SENDING" | "ACCEPTED" | "PARTIAL" | "FILLED" | "CANCELED" | "EXPIRED" | "REJECTED" | "THROTTLED" | "UNPLACED" | "NOT_SENT" | "UNKNOWN"
 
 export interface TradeSetting {
   sellScope: "AUTO_ONLY" | "ALL"
