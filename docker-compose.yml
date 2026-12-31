@@ -1,6 +1,7 @@
 services:
   frontend:
-    build: .
+    image: ats-frontend:current  # deploy/deploy.sh가 만들고 태그를 붙인다. 이 파일로는 빌드하지 않는다.
+    pull_policy: never
     container_name: automated-trading-system
     ports:
       - "3002:3002"

@@ -5,16 +5,30 @@ on:
     branches:
       - main  # main 브랜치에 push 될 때만 실행
 
+# 두 배포가 동시에 서버를 바꾸지 않도록 하나씩 실행한다.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
+    # 외부 액션에는 서버 SSH 키를 넘기므로 버전 이름이 아니라 커밋 해시로 고정한다.
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test deploy script
+        run: bash deploy/test.sh
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
 
@@ -29,26 +43,29 @@ jobs:
       - name: Build project
         run: pnpm run build
 
-      - name: Copy project files to server via SSH
-        uses: appleboy/scp-action@master
-        with:
-          host: ${{ secrets.FRONTEND_HOST }}
-          username: ${{ secrets.SERVER_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "."
-          target: "/home/ubuntu/automated-trading-system"
-          strip_components: 1
+      # 커밋된 파일만 묶어 보낸다. 서버에서는 커밋마다 새 폴더에 풀어, 지운 파일이나 다른 버전이 섞이지 않는다.
+      - name: Pack source
+        run: git archive --format=tar.gz -o release.tar.gz HEAD -- . ':!history'
 
-      - name: SSH into server and run docker-compose
-        uses: appleboy/ssh-action@master
+      - name: Copy source to server
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ${{ secrets.FRONTEND_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: release.tar.gz
+          target: /home/ubuntu/automated-trading-system/releases/${{ github.sha }}-${{ github.run_attempt }}
+
+      # 설정 검사와 빌드가 끝난 뒤에만 교체하고, 새 버전이 뜨지 않으면 이전 이미지로 복구한다. (deploy/deploy.sh)
+      - name: Deploy
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.FRONTEND_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          command_timeout: 30m
           script: |
-            cd /home/ubuntu/automated-trading-system
             set -e
-            # 환경변수가 빠졌거나 빌드가 실패하면, 돌고 있는 화면을 내리지 않고 여기서 멈춘다.
-            docker compose config -q
-            docker compose build
-            docker compose up -d
+            cd /home/ubuntu/automated-trading-system/releases/${{ github.sha }}-${{ github.run_attempt }}
+            tar -xzf release.tar.gz
+            bash deploy/deploy.sh deploy

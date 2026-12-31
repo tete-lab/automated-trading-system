@@ -34,8 +34,21 @@ pnpm install
 pnpm dev                     # http://localhost:3002
 ```
 
-배포: `main`에 푸시하면 바로 운영에 배포됩니다. 처음 한 번은 머지 전에
-서버의 `/home/ubuntu/automated-trading-system/.env`에 `ATS_API_URL`을 넣어야 합니다. 백엔드를 먼저 배포하세요.
+## 🚚 배포와 되돌리기
+
+`main`에 푸시하면 바로 운영에 배포됩니다. 처음 한 번은 **백엔드를 먼저 배포한 뒤**, 머지하기 전에
+서버의 `/home/ubuntu/automated-trading-system/.env`에 `ATS_API_URL`을 넣어야 합니다.
+화면 컨테이너 안에서 접속할 주소이므로 `localhost`가 아니라 백엔드 서버의 주소를 씁니다.
+
+- 커밋마다 새 폴더(`releases/<커밋>`)에서 빌드하므로 지운 파일이 섞이지 않고, 서버의 `.env`는 그대로 둡니다.
+- 교체하기 전에 새 이미지로 백엔드 연결을 확인합니다. 실패하면 돌고 있는 화면은 그대로입니다.
+- 새 화면이 뜨지 않으면 이전 이미지로 자동 복구하고, 배포는 실패로 끝납니다.
+
+배포에 성공한 뒤 되돌리려면 이전 커밋을 푸시하지 말고 서버에서 아래 명령을 실행합니다. 한 번 더 실행하면 방금 버전으로 돌아옵니다.
+```bash
+bash /home/ubuntu/automated-trading-system/deploy/deploy.sh rollback
+```
+로그인이 없던 이전 화면은 새 백엔드와 맞지 않으므로 백엔드도 함께 되돌립니다. 순서는 백엔드 README의 "되돌리기"를 따릅니다.
 
 ## 🚦️ 현재 화면 (30% 완료)
 ![img.png](history/20260104.png)
