@@ -1,8 +1,7 @@
 "use client"
 
 import { OpenOrdersPanel } from "@/components/trade/orders"
-import { Result } from "@/components/trade/trade-status"
-import { Badge, Empty, Failure, Page, Panel, tradeFallback } from "@/components/trade/ui"
+import { Badge, Empty, Failure, Page, Panel, Result, tradeFallback } from "@/components/trade/ui"
 import { useApi } from "@/hooks/use-api"
 import { useTrade } from "@/hooks/use-trade"
 import type { TradeSignals } from "@/lib/api"

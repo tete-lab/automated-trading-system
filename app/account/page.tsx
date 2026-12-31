@@ -1,8 +1,7 @@
 "use client"
 
 import { BalancePanel, HoldingsPanel } from "@/components/trade/balance"
-import { Result } from "@/components/trade/trade-status"
-import { Page, Panel, tradeFallback } from "@/components/trade/ui"
+import { Page, Panel, Result, tradeFallback } from "@/components/trade/ui"
 import { Button } from "@/components/ui/button"
 import { useTrade } from "@/hooks/use-trade"
 

@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, type FormEvent } from "react"
-import { OctagonX, RefreshCw } from "lucide-react"
-import { Badge, Failure, Panel } from "@/components/trade/ui"
+import { RefreshCw } from "lucide-react"
+import { Badge, Panel, Result, StopButton } from "@/components/trade/ui"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -28,7 +28,7 @@ function unavailable(mode: TradeMode, data: TradeDashboard): string | null {
 
 export function TradeStatus({ trade, data }: { trade: Trade; data: TradeDashboard }) {
   const [confirming, setConfirming] = useState<"mode" | "resume" | null>(null)
-  const { act, pending, message } = trade
+  const { act, pending } = trade
 
   const chooseMode = (mode: TradeMode) => {
     if (mode === data.mode) return
@@ -58,11 +58,7 @@ export function TradeStatus({ trade, data }: { trade: Trade; data: TradeDashboar
           </Button>
           {data.stopped ? (
             <Button variant="outline" size="sm" disabled={pending} onClick={resume}>정지 해제</Button>
-          ) : (
-            <Button size="sm" disabled={pending} className="bg-red-600 text-white hover:bg-red-700" onClick={() => act("/stop", "정지했습니다. 이미 접수된 주문은 아래에서 따로 취소하세요.")}>
-              <OctagonX className="h-4 w-4" /> 즉시 정지
-            </Button>
-          )}
+          ) : <StopButton trade={trade} />}
         </div>
       }
     >
@@ -100,7 +96,7 @@ export function TradeStatus({ trade, data }: { trade: Trade; data: TradeDashboar
       {confirming && (
         <form onSubmit={confirmLive} className="space-y-3 rounded-xl border-2 border-red-500 p-4">
           <p className="text-sm font-semibold text-red-700 dark:text-red-300">실거래에서는 실제 돈으로 자동 주문합니다.</p>
-          <p className="text-sm text-muted-foreground">계속하려면 이 계좌의 계좌번호를 직접 입력하세요: {trade.account?.accountNum}</p>
+          <p className="text-sm text-muted-foreground">계속하려면 이 계좌의 계좌번호를 직접 입력하세요: {trade.account?.accountNum}. 앱 키의 실제 계좌와 같은지 키움에서도 확인합니다.</p>
           <div className="space-y-2">
             <Label htmlFor="accountNum">계좌번호 확인</Label>
             <Input id="accountNum" name="accountNum" required autoComplete="off" />
@@ -114,9 +110,4 @@ export function TradeStatus({ trade, data }: { trade: Trade; data: TradeDashboar
       <Result trade={trade} />
     </Panel>
   )
-}
-
-export function Result({ trade: { message } }: { trade: Trade }) {
-  if (!message) return null
-  return message.error ? <Failure>{message.text}</Failure> : <p role="status" className="text-sm text-green-700 dark:text-green-400">{message.text}</p>
 }

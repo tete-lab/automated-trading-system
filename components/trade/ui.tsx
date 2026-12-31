@@ -1,5 +1,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
+import { OctagonX } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import type { Trade } from "@/hooks/use-trade"
 import { cn } from "@/lib/utils"
@@ -44,6 +46,21 @@ export function Badge({ tone = "plain", children }: { tone?: "plain" | "warn" | 
     good: "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-200",
   }
   return <span className={cn("inline-block shrink-0 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", tones[tone])}>{children}</span>
+}
+
+/** 현황을 불러오는 중이거나 실패해도 쓸 수 있어야 하므로 다른 요청의 상태로 막지 않는다. */
+export function StopButton({ trade }: { trade: Trade }) {
+  if (!trade.account || trade.data?.stopped) return null
+  return (
+    <Button size="sm" disabled={trade.stopping} className="bg-red-600 text-white hover:bg-red-700" onClick={trade.stop}>
+      <OctagonX className="h-4 w-4" /> {trade.stopping ? "정지하는 중..." : "즉시 정지"}
+    </Button>
+  )
+}
+
+export function Result({ trade: { message } }: { trade: Trade }) {
+  if (!message) return null
+  return message.error ? <Failure>{message.text}</Failure> : <p role="status" className="text-sm text-green-700 dark:text-green-400">{message.text}</p>
 }
 
 /** 계좌가 없거나 아직 못 읽었을 때 대신 보여줄 내용. 보여줄 것이 있으면 null */

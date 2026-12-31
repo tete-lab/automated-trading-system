@@ -15,6 +15,7 @@ export function useTrade() {
   const [version, setVersion] = useState(0)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<{ error: boolean; text: string }>()
+  const [stopping, setStopping] = useState(false)
 
   const refresh = () => {
     reload()
@@ -51,7 +52,22 @@ export function useTrade() {
     }
   }
 
-  return { account: selectedAccount, accountsLoaded: !!accounts, accountsError, base, data, error, version, pending, message, act, refresh }
+  /** 즉시 정지. 다른 요청이 끝나지 않았거나 현황을 읽지 못해도 바로 보낸다. */
+  const stop = async () => {
+    if (!base) return
+    setStopping(true)
+    try {
+      await api(`${base}/stop`, { method: "POST" })
+      setMessage({ error: false, text: "정지했습니다. 이미 접수된 주문은 따로 취소하세요." })
+    } catch (e) {
+      setMessage({ error: true, text: `정지하지 못했습니다. 다시 누르세요. ${errorMessage(e)}` })
+    } finally {
+      setStopping(false)
+      refresh()
+    }
+  }
+
+  return { stop, stopping, account: selectedAccount, accountsLoaded: !!accounts, accountsError, base, data, error, version, pending, message, act, refresh }
 }
 
 export type Trade = ReturnType<typeof useTrade>

@@ -51,7 +51,7 @@ export interface Fundamental {
 export type TradeMode = "OFF" | "DRY_RUN" | "MOCK" | "LIVE"
 export type Side = "BUY" | "SELL"
 export type Decision = "BUY" | "SELL" | "NONE" | "CONFLICT" | "EXCLUDED"
-export type OrderStatus = "SENDING" | "ACCEPTED" | "PARTIAL" | "FILLED" | "CANCELED" | "EXPIRED" | "REJECTED" | "NOT_SENT" | "UNKNOWN"
+export type OrderStatus = "SENDING" | "ACCEPTED" | "PARTIAL" | "FILLED" | "CANCELED" | "EXPIRED" | "REJECTED" | "THROTTLED" | "NOT_SENT" | "UNKNOWN"
 
 export interface TradeSetting {
   sellScope: "AUTO_ONLY" | "ALL"
@@ -71,6 +71,7 @@ export interface TradeSetting {
   maxPositions: number
   dailyLossLimit: number
   maxQuoteAgeSec: number
+  virtualCash: number
 }
 
 export interface Balance {
@@ -84,7 +85,7 @@ export interface Balance {
   syncedAt: string
 }
 
-/** 모의 실행으로만 산 종목이면 qty부터 profit까지 null이다. */
+/** 키움 잔고에 없는 종목이면 qty부터 profit까지 null이다. simulated는 자동매매분이 모의 실행 기록인지. */
 export interface Holding {
   stockCode: string
   stockName: string
@@ -95,6 +96,7 @@ export interface Holding {
   profit: number | null
   autoQty: number
   autoCost: number
+  simulated: boolean
 }
 
 export interface TradeOrder {
@@ -132,6 +134,10 @@ export interface TradeDashboard {
   today: { buyAmount: number; orderCount: number; realizedProfit: number; positionCount: number; lossHalted: boolean }
   signalBaseDate: string | null
   openOrders: TradeOrder[]
+  /** 장부를 믿을 수 없어 자동매매를 멈춘 종목 */
+  stoppedPositions: { stockCode: string; stockName: string; mode: TradeMode; reason: string; stoppedAt: string }[]
+  /** 모의 실행이 아니면 null */
+  virtualCashLeft: number | null
 }
 
 export interface TradeSignal {

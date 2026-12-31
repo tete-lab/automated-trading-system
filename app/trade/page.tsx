@@ -7,7 +7,8 @@ import { SignalsPanel } from "@/components/trade/signals"
 import { TradeChart } from "@/components/trade/trade-chart"
 import { TradeLogsPanel } from "@/components/trade/trade-logs"
 import { TradeStatus } from "@/components/trade/trade-status"
-import { Empty, Page, Panel, tradeFallback } from "@/components/trade/ui"
+import { StoppedPositions } from "@/components/trade/stopped-positions"
+import { Empty, Page, Panel, Result, StopButton, tradeFallback } from "@/components/trade/ui"
 import { useTrade } from "@/hooks/use-trade"
 
 export default function TradePage() {
@@ -26,9 +27,10 @@ export default function TradePage() {
 
   return (
     <Page title="자동매매" description="한투 시세로 신호를 만들고 키움으로 주문합니다">
-      {fallback || !data || !base ? <Panel title="거래 모드">{fallback}</Panel> : (
+      {fallback || !data || !base ? <Panel title="거래 모드" action={<StopButton trade={trade} />}>{fallback}<Result trade={trade} /></Panel> : (
         <>
           <TradeStatus trade={trade} data={data} />
+          <StoppedPositions trade={trade} data={data} />
           <BalancePanel data={data} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
             <HoldingsPanel data={data} onSelect={setStock} />

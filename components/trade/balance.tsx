@@ -33,7 +33,7 @@ export function BalancePanel({ data }: { data: TradeDashboard }) {
         <Item label="자동매매 보유" value={`${today.positionCount} / ${setting.maxPositions}종목`} />
         <Item label="오늘 자동매매 실현손익" value={signedWon(today.realizedProfit)} className={profitColor(today.realizedProfit)} />
       </dl>
-      <p className="text-xs text-muted-foreground">실현손익은 수수료와 세금을 빼기 전 금액입니다.</p>
+      <p className="text-xs text-muted-foreground">실현손익은 수수료와 세금을 뺀 예상 금액입니다.{data.virtualCashLeft !== null && ` 모의 실행의 남은 가상 현금: ${won(data.virtualCashLeft)}`}</p>
     </Panel>
   )
 }
@@ -56,7 +56,8 @@ export function HoldingsPanel({ data, onSelect }: { data: TradeDashboard; onSele
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
                   {item.stockCode}
                   {item.qty !== null && <span>{number(item.qty)}주 · 현재가 {won(item.currentPrice)}</span>}
-                  {item.autoQty > 0 && <Badge>{item.qty === null ? "모의 실행" : "자동매매"} {number(item.autoQty)}주 · 매입 {won(item.autoCost)}</Badge>}
+                  {item.qty === null && !item.simulated && <Badge tone="warn">키움 잔고에 없음</Badge>}
+                  {item.autoQty > 0 && <Badge>{item.simulated ? "모의 실행" : "자동매매"} {number(item.autoQty)}주 · 매입 {won(item.autoCost)}</Badge>}
                 </p>
               </div>
               <div className="shrink-0 text-right tabular-nums">

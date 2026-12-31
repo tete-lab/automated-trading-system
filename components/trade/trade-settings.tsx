@@ -1,8 +1,7 @@
 "use client"
 
 import { type FormEvent } from "react"
-import { Panel, tradeFallback } from "@/components/trade/ui"
-import { Result } from "@/components/trade/trade-status"
+import { Panel, Result, tradeFallback } from "@/components/trade/ui"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -14,12 +13,12 @@ const COMBINE = [["OR", "둘 중 하나만 맞아도"], ["AND", "둘 다 맞아�
 type Row = { name: keyof TradeSetting; label: string; options?: string[][]; min?: number; max?: number }
 const GROUPS: { title: string; note: string; rows: Row[] }[] = [
   {
-    title: "신호", note: "장이 끝난 뒤 확정된 일봉으로 판단해 다음 거래일에 주문합니다.",
+    title: "신호", note: "장이 끝난 뒤 확정된 수정주가 일봉으로 판단해 다음 거래일에 주문합니다. RSI는 단순평균 방식이라 Wilder 방식을 쓰는 증권사 차트와 값이 다릅니다.",
     rows: [
       { name: "crossBasis", label: "골든/데드크로스 기준", options: [["SMA", "단기/장기 이동평균"], ["MACD", "MACD (추천 메일과 같음)"]] },
       { name: "shortPeriod", label: "단기 이동평균 (일)", min: 2, max: 59 },
       { name: "longPeriod", label: "장기 이동평균 (일)", min: 3, max: 60 },
-      { name: "rsiPeriod", label: "RSI 기간 (일)", min: 2, max: 30 },
+      { name: "rsiPeriod", label: "RSI 기간 (일, 단순평균)", min: 2, max: 30 },
       { name: "buyRsi", label: "과매도 RSI (이하)", min: 1, max: 99 },
       { name: "sellRsi", label: "과매수 RSI (이상)", min: 1, max: 99 },
       { name: "buyCombine", label: "매수: 골든크로스와 과매도", options: COMBINE },
@@ -34,7 +33,7 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "한도", note: "매수는 항상 현재가 지정가로 냅니다. 하루 손실 한도에 닿으면 그날은 새로 사지 않습니다.",
+    title: "한도", note: "매수는 항상 현재가 지정가로 냅니다. 하루 주문 수와 하루 손실 한도에 닿으면 새로 사지 않고, 매도는 계속합니다.",
     rows: [
       { name: "perOrderAmount", label: "1회 매수 한도 (원)", min: 1 },
       { name: "dailyBuyAmount", label: "하루 매수 한도 (원)", min: 1 },
@@ -43,6 +42,7 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
       { name: "dailyOrderCount", label: "하루 주문 수", min: 1, max: 100 },
       { name: "dailyLossLimit", label: "하루 손실 한도 (원)", min: 1 },
       { name: "maxQuoteAgeSec", label: "시세 허용 시간 (초)", min: 5, max: 300 },
+      { name: "virtualCash", label: "모의 실행 가상 현금 (원)", min: 0 },
     ],
   },
 ]
