@@ -1,4 +1,6 @@
 import { Badge, Empty, Failure, Panel } from "@/components/trade/ui"
+import { Button } from "@/components/ui/button"
+import type { Trade } from "@/hooks/use-trade"
 import type { TradeDashboard } from "@/lib/api"
 import { dateTime, number, profitColor, signedWon, won } from "@/lib/trade"
 import { cn } from "@/lib/utils"
@@ -38,7 +40,10 @@ export function BalancePanel({ data }: { data: TradeDashboard }) {
   )
 }
 
-export function HoldingsPanel({ data, onSelect }: { data: TradeDashboard; onSelect?: (stock: { stockCode: string; stockName: string }) => void }) {
+export function HoldingsPanel({ trade, data, onSelect }: { trade: Trade; data: TradeDashboard; onSelect?: (stock: { stockCode: string; stockName: string }) => void }) {
+  const allowSell = (code: string, name: string) => {
+    if (confirm(`${name}은(는) 자동매매에서 제외한 종목입니다. 제외할 때 있던 수량과 직접 산 수량까지 자동으로 팔도록 다시 허용할까요? 기다리는 매도 신호가 있으면 바로 팔 수 있습니다.`)) void trade.act(`/positions/${code}/allow-sell`, `${name}은(는) 매도 신호가 나오면 전체 보유 수량을 자동으로 팝니다.`)
+  }
   return (
     <Panel title="보유 종목">
       {data.holdings.length === 0 ? (
@@ -61,6 +66,12 @@ export function HoldingsPanel({ data, onSelect }: { data: TradeDashboard; onSele
                   {item.sellSkippedReason && <Badge tone="warn">자동 매도 판단 안 함</Badge>}
                 </p>
                 {item.sellSkippedReason && <p className="mt-1 break-words text-xs text-amber-800 dark:text-amber-300">{item.sellSkippedReason}</p>}
+                {item.sellExcluded && (
+                  <div className="mt-2 space-y-2">
+                    <p className="break-words text-xs text-muted-foreground">자동매매에서 제외한 종목이라 제외할 때 있던 수량과 직접 산 수량은 자동으로 팔지 않습니다.</p>
+                    <Button size="sm" variant="outline" disabled={trade.pending} onClick={() => allowSell(item.stockCode, item.stockName)}>자동 매도 다시 허용</Button>
+                  </div>
+                )}
               </div>
               <div className="shrink-0 text-right tabular-nums">
                 <p className="font-medium">{won(item.evalAmount)}</p>

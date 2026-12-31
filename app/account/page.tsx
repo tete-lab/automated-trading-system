@@ -17,7 +17,7 @@ export default function AccountPage() {
       >
         {tradeFallback(trade) ?? <Result trade={trade} />}
       </Panel>
-      {data && <><BalancePanel data={data} /><HoldingsPanel data={data} /></>}
+      {data && <><BalancePanel data={data} /><HoldingsPanel trade={trade} data={data} /></>}
     </Page>
   )
 }

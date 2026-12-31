@@ -26,7 +26,7 @@ const GROUPS: { title: string; note: string; rows: Row[] }[] = [
     ],
   },
   {
-    title: "매도", note: "실제로 가진 수량 안에서만 팝니다. '전체 보유'는 직접 산 주식도 자동으로 팝니다.",
+    title: "매도", note: "실제로 가진 수량 안에서만 팝니다. '계좌의 전체 보유'를 고르면 직접 산 주식도 자동으로 팝니다. 자동매매에서 제외한 종목은 보유 종목에서 다시 허용하기 전까지 직접 산 수량을 팔지 않습니다.",
     rows: [
       { name: "sellScope", label: "팔 대상", options: [["AUTO_ONLY", "자동매매가 산 수량만"], ["ALL", "계좌의 전체 보유"]] },
       { name: "sellOrderType", label: "매도 주문 방식", options: [["MARKET", "시장가"], ["LIMIT", "현재가 지정가"]] },
@@ -56,7 +56,7 @@ export function TradeSettings() {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const body = Object.fromEntries(GROUPS.flatMap((g) => g.rows).map((row) => [row.name, row.options ? form.get(row.name) : Number(form.get(row.name))]))
-    if (body.sellScope === "ALL" && data?.setting.sellScope !== "ALL" && !confirm("직접 산 주식도 매도 신호가 나오면 자동으로 팝니다. 계속할까요?")) return
+    if (body.sellScope === "ALL" && data?.setting.sellScope !== "ALL" && !confirm("직접 산 주식도 매도 신호가 나오면 자동으로 팝니다. 자동매매에서 제외한 종목만 다시 허용하기 전까지 팔지 않습니다. 계속할까요?")) return
     if (await trade.act("/setting", "저장했습니다.", { method: "PUT", body })) reloadAccounts()
   }
 

@@ -33,7 +33,7 @@ export default function TradePage() {
           <StoppedPositions trade={trade} data={data} />
           <BalancePanel data={data} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
-            <HoldingsPanel data={data} onSelect={setStock} />
+            <HoldingsPanel trade={trade} data={data} onSelect={setStock} />
             <OpenOrdersPanel trade={trade} orders={data.openOrders} />
           </div>
           <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2 lg:gap-6">

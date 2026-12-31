@@ -99,6 +99,8 @@ export interface Holding {
   simulated: boolean
   /** 자동으로 팔 수 있는 종목인데 판단하지 않았으면 그 이유 */
   sellSkippedReason: string | null
+  /** 팔 대상이 전체 보유지만, 자동매매에서 제외한 종목이라 직접 산 수량은 팔지 않으면 true */
+  sellExcluded: boolean
 }
 
 export interface TradeOrder {
