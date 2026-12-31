@@ -13,4 +13,5 @@ check_config() {
 }
 
 # 화면은 저장하는 데이터가 없어 언제든 이전 이미지로 되돌릴 수 있다.
-check_rollback() { :; }
+reads_current_data() { return 0; }
+UNREADABLE_HELP=
